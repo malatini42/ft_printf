@@ -12,11 +12,11 @@
 
 #include "../includes/ft_printf.h"
 
-void	print_c(t_format *f, va_list arg)
+void	print_c(t_format *f, va_list *arg)
 {
 	int	c;
 
-	c = va_arg(arg, int);
+	c = va_arg(*arg, int);
 	f->printed_chars += ft_putchar(c);
 }
 
@@ -36,12 +36,12 @@ int	percent_len(const char *s)
 	return (0);
 }
 
-void	print_s(t_format *f, va_list arg)
+void	print_s(t_format *f, va_list *arg)
 {
 	int		i;
 	char	*s;
 
-	s = va_arg(arg, char *);
+	s = va_arg(*arg, char *);
 	if (!s)
 	{
 		f->printed_chars += ft_putstr(NULL_STR);
