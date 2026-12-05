@@ -1,22 +1,31 @@
-# ft_printf 📚
+# 🖨️ ft_printf — comprendre les arguments variadiques
 
-Ft_printf - 2021 (Common Core)
+> Reproduire le cœur de `printf` et apprendre comment une fonction peut recevoir un nombre variable d’arguments.
 
-- Actual Status : validated.
-- Result : 100% (30/09/2O21), updated and tested locally (only) on 2023 (made it shorter, following new requirements).
+![Aperçu de ft_printf](./ft_printf.png)
 
-[Watch](https://youtu.be/xUZwI9Xo1_k)
+## 🎯 Le défi
+
+Le projet consiste à écrire `ft_printf` en C, avec une fonction de formatage qui lit une chaîne de format, récupère les arguments grâce à `va_list` et choisit la bonne représentation à afficher.
+
+Cette version prend en charge les conversions `%c`, `%s`, `%p`, `%d`, `%i`, `%u`, `%x`, `%X` et `%%`. Les formats et drapeaux au-delà de ce périmètre ne sont pas promis ici.
+
+## 🧠 Notions travaillées
+
+- macros variadiques : `va_start`, `va_arg`, `va_end`;
+- lecture et validation d’un format;
+- conversions décimales et hexadécimales;
+- pointeurs, chaînes nulles et valeurs limites;
+- calcul du nombre de caractères produits et réutilisation de fonctions de `libft`.
+
+## 🛠️ Compiler et vérifier
 
 ```sh
-# To run project
 make
-
-# To run tests
 make test
-
-# To run norminette
 make norminette
-
 ```
 
-<img width="960" alt="test" src="https://github.com/malatinipro/ft_printf/assets/77189438/e8692c3c-3c9a-455a-acb7-eb7e30cc6ce0">
+## 📅 Repère historique
+
+Projet validé en **2021** (le README d’origine note **100 %**, le 30 septembre 2021). En **2023**, j’ai raccourci et retesté localement la version après une évolution des exigences. La capture du testeur ci-dessus appartient à cette archive.
