@@ -55,13 +55,13 @@ int	ft_putnbr_u_base(t_format *f, unsigned int n, char *b)
 	return (i);
 }
 
-void	print_u(t_format *f, va_list arg)
+void	print_u(t_format *f, va_list *arg)
 {
 	unsigned int	n;
 	int				i;
 
 	i = 0;
-	n = va_arg(arg, unsigned int);
+	n = va_arg(*arg, unsigned int);
 	putnbr_unsigned(n);
 	i += n_size_u(n);
 	f->printed_chars += i;

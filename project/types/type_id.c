@@ -43,13 +43,13 @@ int	print_numbers(int n)
 	return (i);
 }
 
-void	print_id(t_format *f, va_list arg)
+void	print_id(t_format *f, va_list *arg)
 {
 	int	n;
 	int	i;
 
 	i = 0;
-	n = va_arg(arg, int);
+	n = va_arg(*arg, int);
 	if (n > 0)
 		i += putnbr((unsigned int)n);
 	else

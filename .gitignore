@@ -1,3 +1,6 @@
 */*.o
 ./libftprintf.a
 ./vscode
+tester/tester
+tester/libftprintf.a
+tester/libtest/libtest.a

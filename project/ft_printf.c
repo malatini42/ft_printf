@@ -12,14 +12,14 @@
 
 #include "./includes/ft_printf.h"
 
-void	print_pc(t_format *spec, va_list arg_ptr)
+void	print_pc(t_format *spec, va_list *arg_ptr)
 {
 	(void)arg_ptr;
 	ft_putchar('%');
 	spec->printed_chars += 1;
 }
 
-void	dispatch(int select, t_format *f, va_list arg)
+void	dispatch(int select, t_format *f, va_list *arg)
 {
 	t_dispatcher_ptr	arr[8];
 
@@ -34,7 +34,7 @@ void	dispatch(int select, t_format *f, va_list arg)
 	arr[select](f, arg);
 }
 
-int	parse(const char *format, va_list arg_ptr)
+int	parse(const char *format, va_list *arg_ptr)
 {
 	t_format	*spec;
 	int			printed_chars;
@@ -67,7 +67,7 @@ int	ft_printf(const char *format, ...)
 		{
 			if (!(is_correct_spec(&format[i])))
 				return (0);
-			printed_chars += parse(&format[i], arg_ptr);
+			printed_chars += parse(&format[i], &arg_ptr);
 			i += percent_len(&format[i]);
 		}
 		else

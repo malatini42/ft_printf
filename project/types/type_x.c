@@ -12,24 +12,24 @@
 
 #include "../includes/ft_printf.h"
 
-void	print_x_uppercase(t_format *f, va_list arg)
+void	print_x_uppercase(t_format *f, va_list *arg)
 {
-	int		n;
-	char	*base;
+	unsigned int	n;
+	char			*base;
 
 	base = BASE16_UPPERCASE;
-	n = va_arg(arg, unsigned int);
+	n = va_arg(*arg, unsigned int);
 	f->printed_chars += ft_putnbr_u_base(f, n, base);
 	return ;
 }
 
-void	print_x(t_format *f, va_list arg)
+void	print_x(t_format *f, va_list *arg)
 {
-	int		n;
-	char	*base;
+	unsigned int	n;
+	char			*base;
 
 	base = BASE16;
-	n = va_arg(arg, unsigned int);
+	n = va_arg(*arg, unsigned int);
 	f->printed_chars += ft_putnbr_u_base(f, n, base);
 	return ;
 }

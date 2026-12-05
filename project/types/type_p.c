@@ -42,13 +42,13 @@ int	print_pointer(unsigned long long p)
 	return (count_pointer_length(p, BASE16) + LEN_OX);
 }
 
-void	print_p(t_format *f, va_list arg)
+void	print_p(t_format *f, va_list *arg)
 {
 	unsigned long long	ptr;
 	int					i;
 
 	i = 0;
-	ptr = va_arg(arg, unsigned long long);
+	ptr = (unsigned long long)(uintptr_t)va_arg(*arg, void *);
 	if (!ptr)
 		i += ft_putstr(NULLPTR);
 	else

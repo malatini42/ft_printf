@@ -20,6 +20,7 @@
 # include <stdlib.h>
 # include <stdbool.h>
 # include <limits.h>
+# include <stdint.h>
 
 # define ID					0
 # define U					1
@@ -31,7 +32,11 @@
 # define X_UPPERCASE		7
 
 # define OX 				"0x"
-# define NULLPTR			"0x0"
+# ifdef __APPLE__
+#  define NULLPTR			"0x0"
+# else
+#  define NULLPTR			"(nil)"
+# endif
 # define BASE16 			"0123456789abcdef"
 # define BASE16_UPPERCASE	"0123456789ABCDEF"
 # define INT_MIN_STR		"-2147483648"
@@ -46,7 +51,7 @@ typedef struct s_format
 	int	printed_chars;
 }				t_format;
 
-typedef void	(*t_dispatcher_ptr)(t_format *f, va_list arg);
+typedef void	(*t_dispatcher_ptr)(t_format *f, va_list *arg);
 
 int			ft_strlen(const char *s);
 int			ft_putchar(char c);
@@ -70,13 +75,13 @@ t_format	*ft_initialize_struct(void);
 int			percent_len(const char *s);
 int			count_pointer_length(unsigned long long n, char *b);
 
-void		print_u(t_format *f, va_list arg);
-void		print_s(t_format *f, va_list arg);
-void		print_id(t_format *f, va_list arg);
-void		print_c(t_format *f, va_list arg);
-void		print_p(t_format *f, va_list arg);
-void		print_x(t_format *f, va_list arg);
-void		print_x_uppercase(t_format *f, va_list arg);
+void		print_u(t_format *f, va_list *arg);
+void		print_s(t_format *f, va_list *arg);
+void		print_id(t_format *f, va_list *arg);
+void		print_c(t_format *f, va_list *arg);
+void		print_p(t_format *f, va_list *arg);
+void		print_x(t_format *f, va_list *arg);
+void		print_x_uppercase(t_format *f, va_list *arg);
 
 int			ft_printf(const char *format, ...);
 
