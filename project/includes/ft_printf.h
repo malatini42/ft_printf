@@ -32,7 +32,11 @@
 # define X_UPPERCASE		7
 
 # define OX 				"0x"
-# define NULLPTR			"0x0"
+# ifdef __APPLE__
+#  define NULLPTR			"0x0"
+# else
+#  define NULLPTR			"(nil)"
+# endif
 # define BASE16 			"0123456789abcdef"
 # define BASE16_UPPERCASE	"0123456789ABCDEF"
 # define INT_MIN_STR		"-2147483648"
