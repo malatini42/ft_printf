@@ -1,63 +1,67 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: mahautlatinis <mahautlatinis@student.42    +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2023/10/07 17:50:14 by mahautlatin       #+#    #+#              #
-#    Updated: 2023/10/07 17:50:42 by mahautlatin      ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
+NAME = libftprintf.a
+LIBFT_PROJECT = project/libft
 
-NAME 			= libftprintf.a
+SRCS = project/ft_printf.c \
+	project/utils/checks.c \
+	project/utils/print.c \
+	project/types/type_s.c \
+	project/types/type_id.c \
+	project/types/type_u.c \
+	project/types/type_p.c
+OBJS = $(SRCS:.c=.o)
 
-LIBFT_PROJECT	= ./project/libft
-LIBFT_MAKE		= Makefile
-LIBFT_PATH 		= ${LIBFT_PROJECT}/libft.a
+CC ?= cc
+AR ?= ar
+RM ?= rm -f
+CFLAGS ?= -Wall -Wextra -Werror
+CPPFLAGS += -I$(LIBFT_PROJECT)
 
-SRCS =			./project/ft_printf.c \
-				./project/utils/checks.c \
-				./project/utils/print.c \
-				./project/utils/initialize.c \
-				./project/types/type_s.c \
-				./project/types/type_id.c \
-				./project/types/type_u.c \
-				./project/types/type_x.c \
-				./project/types/type_p.c
+all: $(NAME)
 
-OBJS 			= ${SRCS:.c=.o}
+$(NAME): $(OBJS) libft
+	$(AR) rcs $@ $(OBJS)
 
-RM 				= rm -rf
-CC 				= gcc
-CFLAGS 			= -Wall -Wextra -Werror -I${LIBFT_PROJECT}
+libft:
+	$(MAKE) -C $(LIBFT_PROJECT) all
+	cp $(LIBFT_PROJECT)/libft.a $(NAME)
 
-all: ${NAME}
-
-.c.o:
-				${CC} ${CFLAGS} -c $< -o ${<:.c=.o}
-
-$(NAME): 		$(OBJS) ${LIBFT_PROJECT}
-				ar -rcs ${NAME} $(OBJS)
-
-${LIBFT_PROJECT}:
-				make -C ${LIBFT_PROJECT} -f ${LIBFT_MAKE} all
-				cp ${LIBFT_PATH} ${NAME}
+%.o: %.c project/includes/ft_printf.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 clean:
-				${RM} ${OBJS}
-				make -C ${LIBFT_PROJECT} -f ${LIBFT_MAKE} clean
+	$(RM) $(OBJS) tests/print.test.o
+	$(MAKE) -C $(LIBFT_PROJECT) clean
 
-fclean: 		clean
-				${RM} ${NAME}
-				make -C ${LIBFT_PROJECT} -f ${LIBFT_MAKE} fclean
+fclean: clean
+	$(RM) $(NAME) tests/format_tests tests/write_tests
+	$(MAKE) -C $(LIBFT_PROJECT) fclean
 
-re: 			fclean all
+re: fclean all
 
-test:
-				ls -lR; make; cd ./tester; make; ./test m
+tests/format_tests: tests/format_tests.c $(NAME)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(NAME) $(LDFLAGS) -o $@
+
+bonus: $(NAME)
+
+tests/print.test.o: project/utils/print.c project/includes/ft_printf.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Dwrite=test_write -c $< -o $@
+
+tests/write_tests: tests/write_tests.c tests/print.test.o $(NAME)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< tests/print.test.o $(NAME) $(LDFLAGS) -o $@
+
+test-unit: tests/format_tests tests/write_tests
+	./tests/format_tests
+	./tests/write_tests
+
+test: test-unit
+	$(MAKE) -C tester
+	cd tester && ./tester
 
 norminette:
-				norminette ./project
+	norminette project
 
-.PHONY:			bonus all clean fclean re ${LIBFT_PROJECT}
+.PHONY: all test-unit bonus libft clean fclean re test norminette
+
+.PHONY: coverage
+coverage:
+	sh tests/coverage.sh

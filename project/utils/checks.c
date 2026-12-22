@@ -12,48 +12,74 @@
 
 #include "../includes/ft_printf.h"
 
-int	is_correct_type(char c)
+static int	read_flags(char c, t_format *f)
 {
-	if (!c)
+	if (c == '-')
+		f->left = 1;
+	else if (c == '0')
+		f->zero = 1;
+	else if (c == '#')
+		f->alternate = 1;
+	else if (c == '+' || c == ' ')
+	{
+		if (f->sign != '+')
+			f->sign = c;
+	}
+	else
 		return (0);
-	if (c == 'i' || c == 'd' || c == 'u' || c == 's' || c == 'c'
-		|| c == 'x' || c == 'X' || c == 'p' || c == '%')
+	return (1);
+}
+
+static int	read_size(const char **s, va_list *args, int *size)
+{
+	int	digit;
+
+	if (**s == '*')
+	{
+		(*s)++;
+		*size = va_arg(*args, int);
 		return (1);
-	return (0);
+	}
+	*size = 0;
+	while (**s >= '0' && **s <= '9')
+	{
+		digit = **s - '0';
+		if (*size > (INT_MAX - digit) / 10)
+			return (0);
+		*size = *size * 10 + digit;
+		(*s)++;
+	}
+	return (1);
 }
 
-int	is_correct_spec(const char *s)
+static int	valid_type(char c)
 {
-	int	i;
+	return (c == 'c' || c == 's' || c == 'p' || c == 'd' || c == 'i'
+		|| c == 'u' || c == 'x' || c == 'X' || c == '%');
+}
 
-	i = 0;
-	if (!s)
+int	pf_parse(const char **s, t_format *f, va_list *args)
+{
+	*f = (t_format){0};
+	f->precision = -1;
+	while (read_flags(**s, f))
+		(*s)++;
+	if (!read_size(s, args, &f->width) || f->width == INT_MIN)
 		return (0);
-	if (s[i] == '%')
-		i++;
-	while (s[i])
+	if (f->width < 0)
 	{
-		if (is_correct_type(s[i]))
-			return (1);
-		i++;
+		f->left = 1;
+		f->width = -f->width;
 	}
-	return (0);
-}
-
-int	n_size_i(int n)
-{
-	int	i;
-
-	i = 1;
-	if (n < 0)
+	if (**s == '.')
 	{
-		i++;
-		n = -n;
+		(*s)++;
+		if (!read_size(s, args, &f->precision))
+			return (0);
 	}
-	while (n > 9)
-	{
-		n = n / 10;
-		i++;
-	}
-	return (i);
+	if (!valid_type(**s))
+		return (0);
+	f->type = **s;
+	(*s)++;
+	return (1);
 }

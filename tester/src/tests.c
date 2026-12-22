@@ -2,8 +2,13 @@
 #include "helpers.h"
 #include "libftprintf.h"
 
-extern char g_orig_fake_stdout[BUFSIZ];
-extern char g_user_fake_stdout[BUFSIZ];
+/* The legacy suite deliberately compares implementation-defined format flags. */
+#if defined(__GNUC__) || defined(__clang__)
+# pragma GCC diagnostic ignored "-Wformat"
+#endif
+
+extern char g_orig_fake_stdout[BUFSIZE];
+extern char g_user_fake_stdout[BUFSIZE];
 extern char *g_test_params;
 extern int g_test_nbr;
 extern int already_printed_help;

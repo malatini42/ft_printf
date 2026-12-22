@@ -1,3 +1,11 @@
-*/*.o
-./libftprintf.a
+*.o
+/libftprintf.a
 ./vscode
+tester/tester
+tester/libftprintf.a
+tester/libtest/libtest.a
+
+/project/libft/libft.a
+/tests/format_tests
+/tests/write_tests
+/coverage/

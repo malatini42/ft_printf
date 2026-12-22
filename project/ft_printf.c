@@ -10,73 +10,65 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "./includes/ft_printf.h"
+#include "includes/ft_printf.h"
 
-void	print_pc(t_format *spec, va_list arg_ptr)
+static void	convert(t_output *out, t_format *f, va_list *args)
 {
-	(void)arg_ptr;
-	ft_putchar('%');
-	spec->printed_chars += 1;
-}
+	char	c;
 
-void	dispatch(int select, t_format *f, va_list arg)
-{
-	t_dispatcher_ptr	arr[8];
-
-	arr[ID] = &print_id;
-	arr[U] = &print_u;
-	arr[C] = &print_c;
-	arr[S] = &print_s;
-	arr[PC] = &print_pc;
-	arr[H] = &print_x;
-	arr[P] = &print_p;
-	arr[X_UPPERCASE] = &print_x_uppercase;
-	arr[select](f, arg);
-}
-
-int	parse(const char *format, va_list arg_ptr)
-{
-	t_format	*spec;
-	int			printed_chars;
-	int			type;
-
-	spec = ft_initialize_struct();
-	if (format && spec)
+	if (f->type == 'c')
 	{
-		type = get_type(format);
-		spec->type = type;
+		c = va_arg(*args, int);
+		pf_text(out, f, &c, 1);
 	}
-	dispatch(spec->type, spec, arg_ptr);
-	printed_chars = spec->printed_chars;
-	free(spec);
-	return (printed_chars);
+	else if (f->type == 's')
+		pf_string(out, f, va_arg(*args, char *));
+	else if (f->type == 'p')
+		pf_pointer(out, f, va_arg(*args, void *));
+	else if (f->type == 'd' || f->type == 'i')
+		pf_signed(out, f, va_arg(*args, int));
+	else if (f->type == '%')
+		pf_write(out, "%", 1);
+	else
+	{
+		f->sign = 0;
+		pf_number(out, f, va_arg(*args, unsigned int));
+	}
+}
+
+static int	render(const char *s, va_list *args)
+{
+	t_output	out;
+	t_format	f;
+	const char	*start;
+
+	out.count = 0;
+	while (*s && out.count >= 0)
+	{
+		start = s;
+		while (*s && *s != '%')
+			s++;
+		pf_write(&out, start, s - start);
+		if (*s && out.count >= 0)
+		{
+			s++;
+			if (!pf_parse(&s, &f, args))
+				return (-1);
+			convert(&out, &f, args);
+		}
+	}
+	return (out.count);
 }
 
 int	ft_printf(const char *format, ...)
 {
-	int		printed_chars;
-	va_list	arg_ptr;
-	int		i;
+	va_list	args;
+	int		result;
 
-	printed_chars = 0;
-	i = 0;
-	va_start(arg_ptr, format);
-	while (format[i])
-	{
-		if (format[i] == '%')
-		{
-			if (!(is_correct_spec(&format[i])))
-				return (0);
-			printed_chars += parse(&format[i], arg_ptr);
-			i += percent_len(&format[i]);
-		}
-		else
-		{
-			ft_putchar(format[i]);
-			printed_chars++;
-		}
-		i++;
-	}
-	va_end(arg_ptr);
-	return (printed_chars);
+	if (!format)
+		return (-1);
+	va_start(args, format);
+	result = render(format, &args);
+	va_end(args);
+	return (result);
 }

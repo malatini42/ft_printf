@@ -11,38 +11,49 @@
 /* ************************************************************************** */
 
 #include "../includes/ft_printf.h"
+#include <errno.h>
 
-int	count_nbr_u_base(unsigned int nbr, char *base)
+void	pf_write(t_output *out, const char *s, size_t n)
 {
-	long		nb;
-	int			base_len;
-	static int	i;
+	ssize_t	written;
 
-	nb = nbr;
-	base_len = 16;
-	i = 0;
-	if (base_len - 1 < nb)
-		count_nbr_u_base(nb / base_len, base);
-	i++;
-	return (i);
-}
-
-int	ft_putchar(char c)
-{
-	return (write(1, &c, 1));
-}
-
-int	ft_putstr(const char *str)
-{
-	int	i;
-
-	if (!str)
-		return (0);
-	i = 0;
-	while (str[i])
+	if (out->count < 0)
+		return ;
+	if (n > (size_t)(INT_MAX - out->count))
 	{
-		ft_putchar(str[i]);
-		i++;
+		out->count = -1;
+		return ;
 	}
-	return (i);
+	while (n)
+	{
+		written = write(1, s, n);
+		if (written < 0 && errno == EINTR)
+			continue ;
+		if (written <= 0)
+		{
+			out->count = -1;
+			return ;
+		}
+		out->count += written;
+		s += written;
+		n -= written;
+	}
+}
+
+void	pf_pad(t_output *out, char c, int n)
+{
+	char	block[128];
+	int		i;
+
+	if (n <= 0 || out->count < 0)
+		return ;
+	i = 0;
+	while (i < 128)
+		block[i++] = c;
+	while (n > 128 && out->count >= 0)
+	{
+		pf_write(out, block, 128);
+		n -= 128;
+	}
+	pf_write(out, block, n);
 }

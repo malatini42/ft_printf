@@ -1,0 +1,17 @@
+name: C build and tests
+
+on: workflow_dispatch
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build library
+        run: make fclean all
+      - name: Run mandatory, bonus and regression tests
+        run: make test

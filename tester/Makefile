@@ -1,95 +1,52 @@
-LIBFTPRINTF_DIR = ../
-ERROR_LIMIT = 0
-
-SHELL = /bin/sh
-
-TESTS = $(shell for ((i=1;i<=2000;i++)); do echo "$$i "; done)
+LIBFTPRINTF_DIR ?= ../
+ERROR_LIMIT ?= 0
 
 NAME = tester
 LIBTEST = libtest/libtest.a
-LIBFTPRINTF = ${LIBFTPRINTF_DIR}/libftprintf.a
+LIBFTPRINTF = $(LIBFTPRINTF_DIR)/libftprintf.a
+SRC_DIR = src
+OBJ_DIR = obj
+SRCS = main.c tests.c get_next_line.c get_next_line_utils.c utils.c
+OBJS = $(addprefix $(OBJ_DIR)/,$(SRCS:.c=.o))
+HEADERS = $(wildcard $(SRC_DIR)/*.h) libtest/libtest.h
 
-SRC_DIR = ./src
-OBJ_DIR = ./obj
+CC ?= cc
+CFLAGS ?= -Wall -Wextra -Werror
+CPPFLAGS += -DERROR_LIMIT=$(ERROR_LIMIT) -DBUFFER_SIZE=32
+RM ?= rm -f
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Linux)
+LDLIBS += -ldl
+endif
 
-SRCS_FILES = main.c \
-			 tests.c \
-			 get_next_line.c \
-			 get_next_line_utils.c \
-			 utils.c
+all: $(NAME)
 
-HEADERS_FILES = helpers.h
-HEADERS = ${addprefix ${SRC_DIR}/, ${HEADERS_FILES}}
+$(NAME): $(LIBFTPRINTF) $(LIBTEST) $(HEADERS) $(OBJS)
+	$(CC) $(LDFLAGS) $(OBJS) -L./libtest -L$(LIBFTPRINTF_DIR) \
+		-o $@ -ltest -lftprintf $(LDLIBS)
 
-SRCS = ${addprefix ${SRC_DIR}/, ${SRCS_FILES}}
+$(LIBFTPRINTF):
+	$(MAKE) -C $(LIBFTPRINTF_DIR)
 
-OBJS_FILES = ${SRCS_FILES:.c=.o}
-OBJS = ${addprefix ${OBJ_DIR}/, ${OBJS_FILES}}
+$(LIBTEST):
+	$(MAKE) -C libtest CFLAGS="$(CFLAGS)"
 
-CFLAGS = -Wall -Wextra -Werror
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS) Makefile
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-PRINTF_FLAGS = ${CFLAGS}
-
-SANITIZE = -fsanitize=address
-
-UNAME = ${shell uname -s}
-
-CC = gcc ${CFLAGS}
-
-export LSAN_OPTIONS=exitcode=30
-
-all: ${NAME}
-	@echo ""
-
-nosan: SANITIZE :=
-nosan: ${NAME}
-	@echo ""
-
-${NAME}: ${LIBFTPRINTF} ${LIBTEST} ${HEADERS} ${OBJS}
-	${CC} ${SANITIZE} -L./libtest -L${LIBFTPRINTF_DIR} ${OBJS} -o ${NAME} -ltest -lftprintf -ldl
-	mkdir -p files
-
-${LIBFTPRINTF}:
-	make -C ${LIBFTPRINTF_DIR}
-
-${LIBTEST}:
-	make -C libtest CFLAGS="${CFLAGS}"
-
-${OBJ_DIR}/%.o: ${SRC_DIR}/%.c ${HEADERS} Makefile
-	${CC} -DERROR_LIMIT=${ERROR_LIMIT} -DBUFFER_SIZE=32 -c $< -o $@
-
-r: run
-run:
-	./${NAME}
-
-${TESTS}: SANITIZE := -fsanitize=address
-${TESTS}: ${NAME}
-	./${NAME} $@
-
-_bonus:
-	make CFLAGS="${PRINTF_FLAGS}" -C ${LIBFTPRINTF_DIR} bonus
-
-bonus: _bonus ${NAME}
-
-bonusnosan: SANITIZE :=
-bonusnosan: _bonus ${NAME}
-
-push:
-	git add -A
-	git commit -m "chore: automated commit"
-	git push
+run: $(NAME)
+	./$(NAME)
 
 clean:
-	@echo cleaning...
-	@make -C ./libtest clean
-	make -C ${LIBFTPRINTF_DIR} clean
-	@${RM} ${OBJS}
+	$(MAKE) -C libtest clean
+	$(MAKE) -C $(LIBFTPRINTF_DIR) clean
+	$(RM) $(OBJS)
 
 fclean: clean
-	@make -C ./libtest fclean
-	make -C ${LIBFTPRINTF_DIR} fclean
-	@${RM} ${NAME}
+	$(MAKE) -C libtest fclean
+	$(MAKE) -C $(LIBFTPRINTF_DIR) fclean
+	$(RM) $(NAME)
 
 re: fclean all
 
-.PHONY: ${NAME} ${LIBTEST} ${LIBFTPRINTF}
+.PHONY: all run clean fclean re
