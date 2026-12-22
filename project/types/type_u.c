@@ -12,57 +12,83 @@
 
 #include "../includes/ft_printf.h"
 
-int	putnbr_unsigned(unsigned int n)
+static int	prefix_size(t_format *f, uintmax_t value)
 {
-	unsigned int	nb;
-	int				i;
-
-	nb = n;
-	i = 0;
-	if (nb > 9)
-		i += putnbr_unsigned(nb / 10);
-	ft_putchar(nb % 10 + '0');
-	i++;
-	return (i);
+	if (f->type == 'p')
+		return (2);
+	if (f->alternate && value && (f->type == 'x' || f->type == 'X'))
+		return (2);
+	return (f->sign != 0);
 }
 
-int	n_size_u(unsigned int n)
+static int	digits(char *end, t_format *f, uintmax_t value)
 {
-	unsigned int	i;
+	const char	*alphabet;
+	int			base;
+	int			len;
 
-	i = 1;
-	while (n > 9)
+	alphabet = "0123456789abcdef";
+	if (f->type == 'X')
+		alphabet = "0123456789ABCDEF";
+	base = 10;
+	if (f->type == 'p' || f->type == 'x' || f->type == 'X')
+		base = 16;
+	len = 0;
+	if (!value && f->precision != 0)
+		*--end = '0';
+	if (!value)
+		return (f->precision != 0);
+	while (value)
 	{
-		n = n / 10;
-		i++;
+		*--end = alphabet[value % base];
+		value /= base;
+		len++;
 	}
-	return ((int)i);
+	return (len);
 }
 
-int	ft_putnbr_u_base(t_format *f, unsigned int n, char *b)
+static void	prefix(t_output *out, t_format *f, int size)
 {
-	long		nb;
-	int			temp;
-	static int	i;
-
-	nb = n;
-	i = 0;
-	if (BASE16LEN - 1 < nb)
-		ft_putnbr_u_base(f, nb / BASE16LEN, b);
-	temp = b[(int)(nb % BASE16LEN)];
-	write(1, &temp, 1);
-	i++;
-	return (i);
+	if (size == 1)
+		pf_write(out, &f->sign, 1);
+	else if (size == 2 && f->type == 'X')
+		pf_write(out, "0X", 2);
+	else if (size == 2)
+		pf_write(out, "0x", 2);
 }
 
-void	print_u(t_format *f, va_list *arg)
+static int	zero_count(t_format *f, int mark, int len)
 {
-	unsigned int	n;
-	int				i;
+	if (f->precision > len)
+		return (f->precision - len);
+	if (f->zero && !f->left && f->precision < 0 && f->width > mark + len)
+		return (f->width - mark - len);
+	return (0);
+}
 
-	i = 0;
-	n = va_arg(*arg, unsigned int);
-	putnbr_unsigned(n);
-	i += n_size_u(n);
-	f->printed_chars += i;
+void	pf_number(t_output *out, t_format *f, uintmax_t value)
+{
+	char	buffer[sizeof(uintmax_t) * CHAR_BIT];
+	int		len;
+	int		mark;
+	int		zeros;
+	int		spaces;
+
+	len = digits(buffer + sizeof(buffer), f, value);
+	mark = prefix_size(f, value);
+	zeros = zero_count(f, mark, len);
+	if (zeros > INT_MAX - out->count - mark - len
+		|| f->width > INT_MAX - out->count)
+	{
+		out->count = -1;
+		return ;
+	}
+	spaces = f->width - mark - len - zeros;
+	if (!f->left)
+		pf_pad(out, ' ', spaces);
+	prefix(out, f, mark);
+	pf_pad(out, '0', zeros);
+	pf_write(out, buffer + sizeof(buffer) - len, len);
+	if (f->left)
+		pf_pad(out, ' ', spaces);
 }

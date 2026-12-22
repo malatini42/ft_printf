@@ -12,42 +12,39 @@
 
 #include "../includes/ft_printf.h"
 
-void	print_c(t_format *f, va_list *arg)
+void	pf_text(t_output *out, t_format *f, const char *s, int len)
 {
-	int	c;
-
-	c = va_arg(*arg, int);
-	f->printed_chars += ft_putchar(c);
-}
-
-int	percent_len(const char *s)
-{
-	int	i;
-
-	i = 1;
-	if (!s)
-		return (0);
-	while (s[i])
+	if (f->width > INT_MAX - out->count || len > INT_MAX - out->count)
 	{
-		if (is_correct_type(s[i]))
-			return (i);
-		i++;
-	}
-	return (0);
-}
-
-void	print_s(t_format *f, va_list *arg)
-{
-	int		i;
-	char	*s;
-
-	s = va_arg(*arg, char *);
-	if (!s)
-	{
-		f->printed_chars += ft_putstr(NULL_STR);
+		out->count = -1;
 		return ;
 	}
-	i = 0;
-	i += ft_putstr(s);
-	f->printed_chars += i;
+	if (!f->left)
+		pf_pad(out, ' ', f->width - len);
+	pf_write(out, s, len);
+	if (f->left)
+		pf_pad(out, ' ', f->width - len);
+}
+
+void	pf_string(t_output *out, t_format *f, const char *s)
+{
+	int	len;
+
+	if (!s)
+	{
+		s = "(null)";
+		if (f->precision >= 0 && f->precision < 6)
+			s = PF_SHORT_NULL;
+	}
+	len = 0;
+	while ((f->precision < 0 || len < f->precision) && s[len])
+	{
+		if (len == INT_MAX - out->count)
+		{
+			out->count = -1;
+			return ;
+		}
+		len++;
+	}
+	pf_text(out, f, s, len);
 }

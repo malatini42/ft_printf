@@ -193,7 +193,9 @@ int check_result(t_result *user_result, t_result *orig_result, char *params_used
 		result = user_result->output_str;
 		if (!errors || errors == ERRORS_LEAK)
 		{
-			success = test_string(expected, result, MAX(orig_result->bytes_read, user_result->bytes_read));
+			success = orig_result->bytes_read == user_result->bytes_read
+				&& orig_result->bytes_read >= 0
+				&& memcmp(expected, result, orig_result->bytes_read) == 0;
 			wrong_return = user_result->return_value != orig_result->return_value;
 		}
 
@@ -304,6 +306,11 @@ void handle_errors(int wstatus, t_result *user_r, t_result *orig_r,
 	/* 30 is the status code for the leak sanitizer   */
 	int child_exit_status = WEXITSTATUS(wstatus);
 	if (child_exit_status && child_exit_status != 30) {
+		++g_tests_failed;
+		close(output_pipe[WRITE]);
+		close(output_pipe[READ]);
+		close(return_pipe[WRITE]);
+		close(return_pipe[READ]);
 		tester_putstr(BOLD RED);
 		tester_putnbr(g_current_test);
 		switch(child_exit_status) {
